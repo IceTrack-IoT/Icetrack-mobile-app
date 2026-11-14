@@ -18,7 +18,7 @@ class ApiConfig {
   /// It is a public identifier, not a secret.
   static const String googleServerClientId = String.fromEnvironment(
     'GOOGLE_CLIENT_ID',
-    defaultValue: '235296518162-amt44u4ha0908lh9oa5h23lifb5jbi07.apps.googleusercontent.com',
+    defaultValue: '1005537799897-dl6jhf6j3jnd53fn0u419uqihamfng3e.apps.googleusercontent.com',
   );
 
   static const Duration timeout = Duration(seconds: 25);
