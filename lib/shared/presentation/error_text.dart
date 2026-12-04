@@ -1,6 +1,10 @@
 import '../../core/i18n/app_strings.dart';
 import '../infrastructure/api_exception.dart';
 
+/// True when valid credentials were refused because the account belongs to the other application.
+/// The MOBILE channel only admits TECHNICIAN_ROLE, so for this app it means the account is an owner.
+bool isChannelMismatch(Object error) => error is ApiException && error.code == 'ROLE_CHANNEL_MISMATCH';
+
 /// Turns a backend error into a message for the technician.
 /// Branches on `code` (never on `message`), as the backend error contract asks.
 String errorText(Object error) {

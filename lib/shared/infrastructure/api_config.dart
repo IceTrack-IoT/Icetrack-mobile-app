@@ -30,6 +30,17 @@ class ApiConfig {
     defaultValue: 'https://icetrack-iot.github.io/LandingPage-IceTrack_IoT',
   );
 
+  /// Web application used by owners (`OWNER_ROLE`). The technician app sends them there when they try
+  /// to sign in with the MOBILE channel. Empty means not configured: the redirect screen then only explains.
+  ///   flutter run --dart-define=WEB_APP_BASE_URL=https://otra-web.example.com
+  static const String webAppBaseUrl = String.fromEnvironment(
+    'WEB_APP_BASE_URL',
+    defaultValue: 'https://frontend-ice-track-io-t-tan.vercel.app/',
+  );
+
+  /// Absolute URL of the web application, or null when it is not configured.
+  static Uri? get webAppUri => webAppBaseUrl.isEmpty ? null : Uri.parse(webAppBaseUrl);
+
   /// Absolute URL of a page of the landing site.
   static Uri landingUri(String page) {
     final base = landingBaseUrl.endsWith('/') ? landingBaseUrl.substring(0, landingBaseUrl.length - 1) : landingBaseUrl;

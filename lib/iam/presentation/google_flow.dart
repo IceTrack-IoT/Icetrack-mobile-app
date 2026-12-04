@@ -7,6 +7,7 @@ import '../../shared/presentation/error_text.dart';
 import '../application/auth_service.dart';
 import 'legal_consent_page.dart';
 import 'google_sign_up_page.dart';
+import 'owner_redirect_page.dart';
 
 /// "Continue with Google" from the sign-in and sign-up screens (US-34, US-46).
 /// Returns an error text to show, or null when it finished or was canceled.
@@ -32,6 +33,11 @@ Future<String?> continueWithGoogle(BuildContext context) async {
   } on GoogleSignInException catch (e) {
     return e.code == GoogleSignInExceptionCode.clientConfigurationError ? tr('googleNotConfigured') : tr('googleError');
   } on ApiException catch (e) {
+    if (isChannelMismatch(e)) {
+      // Google account of an owner: no session was opened, so send them to the web application.
+      navigator.push(MaterialPageRoute(builder: (_) => const OwnerRedirectPage()));
+      return null;
+    }
     return e.code == 'INVALID_TOKEN' ? tr('googleError') : errorText(e);
   } catch (e) {
     return errorText(e);

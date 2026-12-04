@@ -8,6 +8,7 @@ import '../../shared/presentation/error_text.dart';
 import '../application/auth_service.dart';
 import 'legal_consent_page.dart';
 import 'google_flow.dart';
+import 'owner_redirect_page.dart';
 import 'sign_up_page.dart';
 
 /// Screen 01: Sign in (US-46, US-02, US-34, US-23).
@@ -52,6 +53,11 @@ class _SignInPageState extends State<SignInPage> {
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => signedInHome()));
     } catch (error) {
       if (!mounted) return;
+      if (isChannelMismatch(error)) {
+        // Valid credentials of an owner: no session was opened, so send them to the web application.
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const OwnerRedirectPage()));
+        return;
+      }
       setState(() => _error = errorText(error));
     } finally {
       if (mounted) setState(() => _loading = false);
