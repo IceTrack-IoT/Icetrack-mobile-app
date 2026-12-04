@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
@@ -6,6 +7,7 @@ import 'firebase_options.dart';
 import 'iam/application/auth_service.dart';
 import 'iam/presentation/session_gate.dart';
 import 'iam/presentation/sign_in_page.dart';
+import 'notifications/infrastructure/push_messaging.dart';
 import 'notifications/presentation/push_presenter.dart';
 import 'shared/infrastructure/api_client.dart';
 import 'shared/presentation/app_navigator.dart';
@@ -15,6 +17,7 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   ApiClient.instance.onSessionExpired = _onSessionExpired;
   attachPushPresentation();
   runApp(const IceTrackApp());

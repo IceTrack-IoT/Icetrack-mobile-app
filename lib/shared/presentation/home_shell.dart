@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_colors.dart';
+import '../../iam/application/auth_service.dart';
+import '../../notifications/infrastructure/push_messaging.dart';
 import '../../monitoring/presentation/alerts_page.dart';
 import '../../notifications/application/notification_store.dart';
 import '../../notifications/presentation/notifications_page.dart';
@@ -25,7 +27,8 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     final notifications = NotificationStore.instance;
     notifications.refresh();
-    notifications.startPush();
+    final user = AuthService.instance.user;
+    notifications.startPush(topics: user == null ? const [] : pushTopicsFor(userId: user.id, role: user.role));
   }
 
   @override

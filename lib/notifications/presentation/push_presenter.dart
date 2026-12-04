@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/app_strings.dart';
@@ -23,6 +24,8 @@ void attachPushPresentation() {
 Timer? _bannerTimer;
 
 void _showBanner(PushMessage message) {
+  // On Android the heads-up system notification (flutter_local_notifications) is shown instead.
+  if (defaultTargetPlatform == TargetPlatform.android) return;
   final messenger = appMessengerKey.currentState;
   if (messenger == null) return;
   _bannerTimer?.cancel();

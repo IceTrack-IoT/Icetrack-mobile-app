@@ -29,6 +29,7 @@ class NotificationStore extends ChangeNotifier {
   /// Whether the technician allowed notifications on this phone.
   bool pushAllowed = false;
   String? _registeredToken;
+  List<String> _topics = const [];
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   /// Set by the presentation layer: shows a push received with the app open.
@@ -83,7 +84,8 @@ class NotificationStore extends ChangeNotifier {
   }
 
   /// Called once the technician is inside the app: permission, token and listeners.
-  Future<void> startPush() async {
+  Future<void> startPush({List<String> topics = const []}) async {
+    _topics = topics;
     if (_subscriptions.isEmpty) {
       _subscriptions.add(_push.onTokenRefresh.listen(_registerToken));
       _subscriptions.add(_push.onForeground.listen((message) {
@@ -93,8 +95,10 @@ class NotificationStore extends ChangeNotifier {
       _subscriptions.add(_push.onOpened.listen((message) => onPushOpened?.call(message)));
     }
     try {
+      await _push.initLocalNotifications();
       pushAllowed = await _push.requestPermission();
       notifyListeners();
+      await _push.subscribeTopics(_topics);
       final token = await _push.token();
       if (token != null) await _registerToken(token);
       final initial = await _push.initialMessage();
@@ -119,6 +123,12 @@ class NotificationStore extends ChangeNotifier {
   Future<void> stopPush() async {
     final token = _registeredToken;
     _registeredToken = null;
+    try {
+      await _push.unsubscribeTopics(_topics);
+    } catch (e) {
+      debugPrint('Topic unsubscribe skipped: $e');
+    }
+    _topics = const [];
     if (token == null) return;
     try {
       await _api.unregisterDeviceToken(token);
