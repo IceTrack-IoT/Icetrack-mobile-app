@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../assets/domain/model/equipment.dart';
+import '../../assets/presentation/propose_threshold_change_page.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/i18n/date_format.dart';
 import '../../core/state/app_state.dart';
@@ -163,6 +164,7 @@ class _Body extends StatelessWidget {
             ],
           ]),
         ),
+        _ProposeThresholdAction(equipment: eq),
         const SizedBox(height: 14),
         Row(children: [
           _Kpi(
@@ -231,6 +233,40 @@ class _AlertBanner extends StatelessWidget {
         ),
       ]),
     );
+  }
+}
+
+/// Opens the threshold change proposal of the unit. Only a technician with an ACCEPTED or
+/// IN_PROGRESS order of the unit may propose; a PENDING order is not enough, so
+/// [ServiceRequest.isActive] is not used here.
+class _ProposeThresholdAction extends StatelessWidget {
+  const _ProposeThresholdAction({required this.equipment});
+
+  final Equipment equipment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Watch(builder: (context) {
+      final canPropose = ServiceRequestStore.instance.requests.any((r) =>
+          r.equipmentId == equipment.id &&
+          (r.status == ServiceStatus.accepted || r.status == ServiceStatus.inProgress));
+      if (!canPropose) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => ProposeThresholdChangePage(
+              equipmentId: equipment.id,
+              equipmentName: equipment.name,
+              currentMinCelsius: equipment.minCelsius,
+              currentMaxCelsius: equipment.maxCelsius,
+            ),
+          )),
+          icon: const Icon(Icons.thermostat_outlined),
+          label: Text(tr('tcProposeAction')),
+        ),
+      );
+    });
   }
 }
 
