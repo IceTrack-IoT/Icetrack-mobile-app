@@ -9,6 +9,11 @@ import '../domain/model/app_notification.dart';
   String param(String key) => '${p[key] ?? ''}';
   final equipment = param('equipment_name');
   final order = 'OS-${p['service_request_id'] ?? n.serviceRequestId ?? ''}';
+  // A value unknown when the notice was raised is left out of `message_params`.
+  final unit = equipment.isEmpty ? tr('equipment') : equipment;
+  final min = p['min_celsius'];
+  final max = p['max_celsius'];
+  final range = min is num && max is num ? '${formatTemp(min.toDouble())} – ${formatTemp(max.toDouble())}' : tr('ntfThresholdUnknownRange');
 
   String fill(String key, Map<String, String> values) {
     var text = tr(key);
@@ -53,6 +58,18 @@ import '../domain/model/app_notification.dart';
       );
     case 'maintenance_window.closed':
       return (tr('ntfWindowClosedTitle'), equipment);
+    case 'threshold_change.approved':
+      return (fill('ntfThresholdApprovedTitle', {'equipment': unit}), fill('ntfThresholdApprovedBody', {'range': range}));
+    case 'threshold_change.rejected':
+      final reason = param('reason');
+      return (
+        fill('ntfThresholdRejectedTitle', {'equipment': unit}),
+        reason.isEmpty
+            ? fill('ntfThresholdRejectedBody', {'range': range})
+            : fill('ntfThresholdRejectedReasonBody', {'range': range, 'reason': reason}),
+      );
+    case 'threshold_change.superseded':
+      return (fill('ntfThresholdSupersededTitle', {'equipment': unit}), fill('ntfThresholdSupersededBody', {'range': range}));
   }
   return (tr('ntfGenericTitle'), n.fallbackMessage);
 }

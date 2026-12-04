@@ -31,7 +31,14 @@ List<String> pushTopicsFor({required int userId, required String role}) =>
 /// Push message received from Firebase Cloud Messaging. The backend sends
 /// `notification_id`, `type`, `severity` and, when present, `equipment_id` and `alert_id`.
 class PushMessage {
-  const PushMessage({this.notificationId, this.type, this.equipmentId, this.title, this.body});
+  const PushMessage({
+    this.notificationId,
+    this.type,
+    this.equipmentId,
+    this.thresholdChangeRequestId,
+    this.title,
+    this.body,
+  });
 
   factory PushMessage.fromRemote(RemoteMessage message) =>
       PushMessage.fromData(message.data, title: message.notification?.title, body: message.notification?.body);
@@ -41,6 +48,7 @@ class PushMessage {
       notificationId: int.tryParse('${data['notification_id'] ?? ''}'),
       type: data['type'] as String?,
       equipmentId: int.tryParse('${data['equipment_id'] ?? ''}'),
+      thresholdChangeRequestId: int.tryParse('${data['threshold_change_request_id'] ?? ''}'),
       title: title,
       body: body,
     );
@@ -49,6 +57,9 @@ class PushMessage {
   final int? notificationId;
   final String? type;
   final int? equipmentId;
+
+  /// Only on a `THRESHOLD_CHANGE_REQUEST` push, from backends that send it.
+  final int? thresholdChangeRequestId;
   final String? title;
   final String? body;
 }

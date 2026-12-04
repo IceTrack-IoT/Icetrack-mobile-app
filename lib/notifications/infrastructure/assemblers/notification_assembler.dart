@@ -29,6 +29,7 @@ class NotificationAssembler {
         'SENSOR_FAILURE' => NotificationType.sensorFailure,
         'SERVICE_REQUEST_UPDATE' => NotificationType.serviceRequestUpdate,
         'MAINTENANCE_WINDOW' || 'UNLINKED_MAINTENANCE_WINDOW' => NotificationType.maintenanceWindow,
+        'THRESHOLD_CHANGE_REQUEST' => NotificationType.thresholdChangeRequest,
         _ => NotificationType.other,
       };
 }

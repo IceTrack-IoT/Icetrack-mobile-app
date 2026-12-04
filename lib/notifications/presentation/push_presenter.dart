@@ -7,6 +7,8 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
+import '../../assets/presentation/my_threshold_changes_page.dart';
+import '../../assets/presentation/threshold_change_request_page.dart';
 import '../../monitoring/presentation/equipment_page.dart';
 import '../../shared/presentation/app_navigator.dart';
 import '../application/notification_store.dart';
@@ -54,6 +56,8 @@ void _showBanner(PushMessage message) {
 }
 
 /// The push only carries ids, so the notice is read from the backend to know its order or unit.
+/// When the notice cannot be read, a threshold change push opens its proposal (or "My proposals"
+/// when the push has no proposal id) instead of the unit, which the technician may no longer read.
 Future<void> _openFromPush(PushMessage message) async {
   final navigator = appNavigatorKey.currentState;
   if (navigator == null) return;
@@ -66,10 +70,17 @@ Future<void> _openFromPush(PushMessage message) async {
       openNotificationTarget(navigator, notification);
       return;
     } catch (_) {
-      // Fall back to the unit in the push data.
+      // Fall back to the push data.
     }
   }
-  if (message.equipmentId != null) {
+  if (message.type == 'THRESHOLD_CHANGE_REQUEST') {
+    final requestId = message.thresholdChangeRequestId;
+    navigator.push(MaterialPageRoute(
+      builder: (_) => requestId == null
+          ? const MyThresholdChangesPage()
+          : ThresholdChangeRequestPage(requestId: requestId),
+    ));
+  } else if (message.equipmentId != null) {
     navigator.push(MaterialPageRoute(builder: (_) => EquipmentPage(equipmentId: message.equipmentId!)));
   }
 }

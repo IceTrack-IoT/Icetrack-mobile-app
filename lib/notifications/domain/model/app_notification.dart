@@ -4,6 +4,7 @@ enum NotificationType {
   sensorFailure,
   serviceRequestUpdate,
   maintenanceWindow,
+  thresholdChangeRequest,
   other,
 }
 
@@ -37,6 +38,12 @@ class AppNotification {
   final int? equipmentId;
   final int? serviceRequestId;
   final int? sourceAlertId;
+
+  /// The threshold change proposal a `THRESHOLD_CHANGE_REQUEST` notice is about, when known.
+  int? get thresholdChangeRequestId {
+    final value = params['threshold_change_request_id'];
+    return value is num ? value.toInt() : int.tryParse('${value ?? ''}');
+  }
 
   bool get isAlert =>
       type == NotificationType.temperatureExcursion ||

@@ -6,6 +6,8 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/widgets.dart';
+import '../../assets/presentation/my_threshold_changes_page.dart';
+import '../../assets/presentation/threshold_change_request_page.dart';
 import '../../monitoring/presentation/equipment_page.dart';
 import '../../service_requests/presentation/order_detail_page.dart';
 import '../../shared/presentation/error_text.dart';
@@ -13,9 +15,18 @@ import '../application/notification_store.dart';
 import '../domain/model/app_notification.dart';
 import 'notification_text.dart';
 
-/// Opens the order or the unit a notice is about.
+/// Opens the order or the unit a notice is about. A threshold change notice opens its proposal
+/// (or "My proposals" when its id is unknown), never the unit: the backend refuses the unit to
+/// the technician once the order ended.
 void openNotificationTarget(NavigatorState navigator, AppNotification n) {
-  if (n.serviceRequestId != null) {
+  if (n.type == NotificationType.thresholdChangeRequest) {
+    final requestId = n.thresholdChangeRequestId;
+    navigator.push(MaterialPageRoute(
+      builder: (_) => requestId == null
+          ? const MyThresholdChangesPage()
+          : ThresholdChangeRequestPage(requestId: requestId),
+    ));
+  } else if (n.serviceRequestId != null) {
     navigator.push(MaterialPageRoute(builder: (_) => OrderDetailPage(requestId: n.serviceRequestId!)));
   } else if (n.equipmentId != null) {
     navigator.push(MaterialPageRoute(builder: (_) => EquipmentPage(equipmentId: n.equipmentId!)));
@@ -161,6 +172,7 @@ class _Group extends StatelessWidget {
     return switch (n.type) {
       NotificationType.serviceRequestUpdate => (Icons.assignment_outlined, AppColors.primary),
       NotificationType.maintenanceWindow => (Icons.build_outlined, AppColors.warning),
+      NotificationType.thresholdChangeRequest => (Icons.thermostat_outlined, AppColors.accent),
       _ => (Icons.notifications_none, AppColors.textMuted),
     };
   }
