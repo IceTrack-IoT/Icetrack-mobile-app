@@ -8,10 +8,11 @@ import '../../notifications/infrastructure/push_messaging.dart';
 import '../../monitoring/presentation/alerts_page.dart';
 import '../../notifications/application/notification_store.dart';
 import '../../notifications/presentation/notifications_page.dart';
+import '../../profiles/presentation/owners_page.dart';
 import '../../profiles/presentation/profile_page.dart';
 import '../../service_requests/presentation/orders_page.dart';
 
-/// Bottom navigation with the Orders, Alerts, Notices and Profile tabs.
+/// Bottom navigation with the Orders, Owners, Alerts, Notices and Profile tabs.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -38,6 +39,7 @@ class _HomeShellState extends State<HomeShell> {
       return Scaffold(
         body: IndexedStack(index: _index, children: const [
           OrdersPage(),
+          OwnersPage(),
           AlertsPage(),
           NotificationsPage(),
           ProfilePage(),
@@ -47,6 +49,7 @@ class _HomeShellState extends State<HomeShell> {
           onDestinationSelected: (i) => setState(() => _index = i),
           destinations: [
             NavigationDestination(icon: const Icon(Icons.assignment_outlined), selectedIcon: const Icon(Icons.assignment), label: tr('tabOrders')),
+            NavigationDestination(icon: const Icon(Icons.storefront_outlined), selectedIcon: const Icon(Icons.storefront), label: tr('tabOwners')),
             NavigationDestination(icon: const Icon(Icons.warning_amber_outlined), selectedIcon: const Icon(Icons.warning_amber), label: tr('tabAlerts')),
             NavigationDestination(
               icon: Badge(isLabelVisible: unread > 0, backgroundColor: AppColors.danger, label: Text('$unread'), child: const Icon(Icons.notifications_outlined)),

@@ -9,6 +9,9 @@ Future<bool> openNavigation(String url) =>
 String directionsUrl(double latitude, double longitude) =>
     'https://www.google.com/maps/dir/?api=1&destination=$latitude,$longitude';
 
+/// Opens the mail app with a new message to the address.
+Future<bool> sendEmail(String address) => launchUrl(Uri(scheme: 'mailto', path: address.trim()));
+
 /// Opens the phone dialer with the site contact's number.
 Future<bool> callPhone(String phone) {
   final digits = phone.replaceAll(RegExp(r'[^0-9+]'), '');
