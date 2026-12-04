@@ -5,8 +5,9 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/widgets.dart';
 import '../../shared/presentation/error_text.dart';
-import '../../shared/presentation/home_shell.dart';
 import '../application/auth_service.dart';
+import 'legal_consent_field.dart';
+import 'legal_consent_page.dart';
 import 'sign_in_page.dart';
 
 /// Technician registration with a Google account that is not registered yet (US-34).
@@ -79,7 +80,7 @@ class _GoogleSignUpPageState extends State<GoogleSignUpPage> {
         certificationNumber: _certification.text.trim(),
       );
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeShell()), (_) => false);
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => signedInHome()), (_) => false);
     } catch (e) {
       if (mounted) setState(() => _error = errorText(e));
     } finally {
@@ -147,6 +148,8 @@ class _GoogleSignUpPageState extends State<GoogleSignUpPage> {
               FormMessage(text: _error!),
               const SizedBox(height: 16),
             ],
+            LegalConsentField(enabled: !_loading),
+            const SizedBox(height: 16),
             FilledButton(
               onPressed: _loading || google == null ? null : _submit,
               child: _loading

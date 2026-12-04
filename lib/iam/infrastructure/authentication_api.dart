@@ -20,6 +20,13 @@ class AuthenticationApi {
     await _client.post('/authentication/sign-up/technician', body: resource.toJson(), authenticated: false);
   }
 
+  /// Records that the signed-in account accepts the legal documents of [acceptedVersion]
+  /// (`POST /authentication/legal-consent`). `409 LEGAL_DOCUMENTS_VERSION_CONFLICT` when it is not
+  /// the version in force.
+  Future<void> acceptLegalDocuments(String acceptedVersion) async {
+    await _client.post('/authentication/legal-consent', body: {'accepted_legal_version': acceptedVersion});
+  }
+
   Future<CurrentUserResource> me() async {
     final json = await _client.get('/authentication/me');
     return CurrentUserResource.fromJson(json as Map<String, dynamic>);

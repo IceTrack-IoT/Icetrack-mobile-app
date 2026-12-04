@@ -5,8 +5,8 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/presentation/error_text.dart';
-import '../../shared/presentation/home_shell.dart';
 import '../application/auth_service.dart';
+import 'legal_consent_page.dart';
 import 'google_flow.dart';
 import 'sign_up_page.dart';
 
@@ -49,7 +49,7 @@ class _SignInPageState extends State<SignInPage> {
     try {
       await AuthService.instance.signIn(usernameOrEmail: _username.text, password: _password.text);
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const HomeShell()));
+      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => signedInHome()));
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = errorText(error));

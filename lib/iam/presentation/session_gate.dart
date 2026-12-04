@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../shared/presentation/home_shell.dart';
 import '../application/auth_service.dart';
+import 'legal_consent_page.dart';
 import 'sign_in_page.dart';
 
 /// First screen: tries to restore the stored session (refresh token) and goes
@@ -24,7 +24,7 @@ class _SessionGateState extends State<SessionGate> {
       future: _restore,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) return const _Splash();
-        return snapshot.data == true ? const HomeShell() : const SignInPage();
+        return snapshot.data == true ? signedInHome() : const SignInPage();
       },
     );
   }

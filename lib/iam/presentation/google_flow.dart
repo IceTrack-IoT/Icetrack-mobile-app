@@ -4,8 +4,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../shared/infrastructure/api_exception.dart';
 import '../../shared/presentation/error_text.dart';
-import '../../shared/presentation/home_shell.dart';
 import '../application/auth_service.dart';
+import 'legal_consent_page.dart';
 import 'google_sign_up_page.dart';
 
 /// "Continue with Google" from the sign-in and sign-up screens (US-34, US-46).
@@ -16,14 +16,14 @@ Future<String?> continueWithGoogle(BuildContext context) async {
     final outcome = await AuthService.instance.signInWithGoogle();
     switch (outcome) {
       case GoogleSignInOutcome.signedIn:
-        navigator.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeShell()), (_) => false);
+        navigator.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => signedInHome()), (_) => false);
       case GoogleSignInOutcome.needsRegistration:
         navigator.push(MaterialPageRoute(builder: (_) => const GoogleSignUpPage()));
       case GoogleSignInOutcome.needsLink:
         if (!context.mounted) return null;
         final linked = await showDialog<bool>(context: context, builder: (_) => const _LinkGoogleDialog());
         if (linked == true) {
-          navigator.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeShell()), (_) => false);
+          navigator.pushAndRemoveUntil(MaterialPageRoute(builder: (_) => signedInHome()), (_) => false);
         }
       case GoogleSignInOutcome.canceled:
         break;

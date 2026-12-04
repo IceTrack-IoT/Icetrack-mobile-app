@@ -14,6 +14,7 @@ class SignUpTechnicianResource {
     required this.country,
     required this.speciality,
     required this.certificationNumber,
+    required this.acceptedLegalVersion,
   });
 
   final String username;
@@ -29,6 +30,9 @@ class SignUpTechnicianResource {
   final String speciality;
   final String certificationNumber;
 
+  /// The version of the legal documents the technician accepted; it must be the one in force.
+  final String acceptedLegalVersion;
+
   Map<String, dynamic> toJson() => {
         'username': username,
         'password': password,
@@ -42,5 +46,6 @@ class SignUpTechnicianResource {
         'country': country,
         'speciality': speciality,
         'certification_number': certificationNumber,
+        'accepted_legal_version': acceptedLegalVersion,
       };
 }

@@ -23,6 +23,19 @@ class ApiConfig {
 
   static const Duration timeout = Duration(seconds: 25);
 
+  /// Landing site that publishes the legal documents (privacy policy, terms, DPA, compliance center).
+  ///   flutter run --dart-define=LANDING_BASE_URL=https://otro-sitio.example.com
+  static const String landingBaseUrl = String.fromEnvironment(
+    'LANDING_BASE_URL',
+    defaultValue: 'https://icetrack-iot.github.io/LandingPage-IceTrack_IoT',
+  );
+
+  /// Absolute URL of a page of the landing site.
+  static Uri landingUri(String page) {
+    final base = landingBaseUrl.endsWith('/') ? landingBaseUrl.substring(0, landingBaseUrl.length - 1) : landingBaseUrl;
+    return Uri.parse('$base/$page');
+  }
+
   static Uri uri(String path, [Map<String, String>? query]) {
     final base = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
     final uri = Uri.parse('$base$apiPrefix$path');

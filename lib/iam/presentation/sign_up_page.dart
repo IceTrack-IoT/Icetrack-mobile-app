@@ -4,10 +4,12 @@ import '../../core/i18n/app_strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/presentation/error_text.dart';
-import '../../shared/presentation/home_shell.dart';
 import '../application/auth_service.dart';
+import '../domain/model/legal_documents.dart';
 import '../infrastructure/resources/sign_up_technician_resource.dart';
 import 'google_flow.dart';
+import 'legal_consent_field.dart';
+import 'legal_consent_page.dart';
 import 'sign_in_page.dart';
 
 /// Screen 02: Technician sign up (US-01, US-34).
@@ -82,9 +84,10 @@ class _SignUpPageState extends State<SignUpPage> {
         country: _country.text.trim(),
         speciality: _speciality.text.trim(),
         certificationNumber: _certification.text.trim(),
+        acceptedLegalVersion: legalDocumentsVersion,
       ));
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeShell()), (_) => false);
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => signedInHome()), (_) => false);
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = errorText(error));
@@ -175,6 +178,8 @@ class _SignUpPageState extends State<SignUpPage> {
             _field('postalCode', _postalCode, Icons.markunread_mailbox_outlined,
                 keyboardType: TextInputType.number, validator: _required),
             _field('country', _country, Icons.public, validator: _required),
+            LegalConsentField(enabled: !_loading),
+            const SizedBox(height: 16),
             if (_error != null) ...[
               FormMessage(text: _error!),
               const SizedBox(height: 16),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../assets/application/threshold_change_store.dart';
 import '../../core/state/app_state.dart';
 import '../../monitoring/application/monitoring_store.dart';
 import '../../notifications/application/notification_store.dart';
@@ -12,6 +13,7 @@ import '../../shared/infrastructure/api_config.dart';
 import '../../shared/infrastructure/api_exception.dart';
 import '../../shared/infrastructure/token_storage.dart';
 import '../domain/model/authenticated_user.dart';
+import '../domain/model/legal_documents.dart';
 import '../infrastructure/assemblers/authenticated_user_assembler.dart';
 import '../infrastructure/authentication_api.dart';
 import '../infrastructure/google_identity.dart';
@@ -41,6 +43,9 @@ class AuthService extends ChangeNotifier {
   AuthenticatedUser? user;
   TechnicianProfile? profile;
 
+  /// The signed-in account still has to accept the legal documents in force before using the app.
+  bool legalConsentRequired = false;
+
   bool get isSignedIn => user != null && profile != null;
 
   Future<void> signIn({required String usernameOrEmail, required String password}) async {
@@ -51,6 +56,7 @@ class AuthService extends ChangeNotifier {
     ));
     await _tokens.save(accessToken: resource.token, refreshToken: resource.refreshToken);
     user = AuthenticatedUserAssembler.fromAuthenticatedResource(resource);
+    legalConsentRequired = resource.legalConsentRequired;
     await _loadProfile();
   }
 
@@ -91,6 +97,7 @@ class AuthService extends ChangeNotifier {
     required String certificationNumber,
   }) async {
     final identity = pendingGoogle!;
+    // Only reachable after the technician ticked the legal consent of the form.
     await _startSession(await _authApi.googleCompleteTechnicianRegistration(
       CompleteGoogleTechnicianRegistrationResource(
         idToken: identity.idToken,
@@ -103,6 +110,7 @@ class AuthService extends ChangeNotifier {
         country: country,
         speciality: speciality,
         certificationNumber: certificationNumber,
+        acceptedLegalVersion: legalDocumentsVersion,
       ),
     ));
     pendingGoogle = null;
@@ -120,7 +128,15 @@ class AuthService extends ChangeNotifier {
   Future<void> _startSession(AuthenticatedUserResource resource) async {
     await _tokens.save(accessToken: resource.token, refreshToken: resource.refreshToken);
     user = AuthenticatedUserAssembler.fromAuthenticatedResource(resource);
+    legalConsentRequired = resource.legalConsentRequired;
     await _loadProfile();
+  }
+
+  /// Accepts the legal documents this app shows for the signed-in account.
+  Future<void> acceptLegalDocuments() async {
+    await _authApi.acceptLegalDocuments(legalDocumentsVersion);
+    legalConsentRequired = false;
+    notifyListeners();
   }
 
   /// Creates the technician account and then signs in with the same credentials.
@@ -139,7 +155,9 @@ class AuthService extends ChangeNotifier {
         await clearLocalSession();
         return false;
       }
-      user = AuthenticatedUserAssembler.fromCurrentUserResource(await _authApi.me());
+      final current = await _authApi.me();
+      user = AuthenticatedUserAssembler.fromCurrentUserResource(current);
+      legalConsentRequired = current.legalConsentRequired;
       if (!user!.isTechnician) {
         await clearLocalSession();
         return false;
@@ -178,10 +196,12 @@ class AuthService extends ChangeNotifier {
     await _tokens.clear();
     user = null;
     profile = null;
+    legalConsentRequired = false;
     AppState.instance.clearTechnician();
     await ServiceRequestStore.instance.reset();
     MonitoringStore.instance.reset();
     NotificationStore.instance.reset();
+    ThresholdChangeStore.instance.reset();
     notifyListeners();
   }
 
