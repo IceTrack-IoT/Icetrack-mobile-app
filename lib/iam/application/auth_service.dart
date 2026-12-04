@@ -4,6 +4,7 @@ import '../../assets/application/threshold_change_store.dart';
 import '../../core/state/app_state.dart';
 import '../../monitoring/application/monitoring_store.dart';
 import '../../notifications/application/notification_store.dart';
+import '../../profiles/application/owner_directory_store.dart';
 import '../../profiles/domain/model/technician_profile.dart';
 import '../../profiles/infrastructure/assemblers/technician_profile_assembler.dart';
 import '../../profiles/infrastructure/profiles_api.dart';
@@ -202,6 +203,7 @@ class AuthService extends ChangeNotifier {
     MonitoringStore.instance.reset();
     NotificationStore.instance.reset();
     ThresholdChangeStore.instance.reset();
+    OwnerDirectoryStore.instance.reset();
     notifyListeners();
   }
 
