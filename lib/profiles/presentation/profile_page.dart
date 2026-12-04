@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../assets/presentation/my_threshold_changes_page.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/widgets.dart';
 import '../../core/i18n/date_format.dart';
 import '../../iam/application/auth_service.dart';
+import '../../iam/presentation/legal_consent_field.dart';
 import '../../iam/presentation/sign_in_page.dart';
 import '../../notifications/application/notification_store.dart';
 import '../../service_requests/application/service_request_store.dart';
@@ -105,6 +107,13 @@ class ProfilePage extends StatelessWidget {
               ),
             ]),
           ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () =>
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyThresholdChangesPage())),
+            icon: const Icon(Icons.thermostat_outlined),
+            label: Text(tr('tcMyProposals')),
+          ),
           const SizedBox(height: 18),
           SectionTitle(tr('language')),
           const SizedBox(height: 10),
@@ -159,6 +168,10 @@ class ProfilePage extends StatelessWidget {
                 TextButton(onPressed: () => _enablePush(context), child: Text(tr('enable'))),
             ]),
           ),
+          const SizedBox(height: 18),
+          SectionTitle(tr('legalConsentTitle')),
+          const SizedBox(height: 10),
+          const AppCard(child: LegalDocumentLinks()),
           const SizedBox(height: 18),
           SectionTitle(tr('demo')),
           const SizedBox(height: 10),

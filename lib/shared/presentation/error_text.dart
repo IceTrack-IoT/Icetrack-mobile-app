@@ -19,6 +19,12 @@ String errorText(Object error) {
     case 'PROFILE_CONFLICT':
     case 'TECHNICIAN_CONFLICT':
       return tr('errorProfileConflict');
+    case 'THRESHOLD_CHANGE_REQUEST_CONFLICT':
+      return tr('errorThresholdChangePending');
+    case 'LEGAL_DOCUMENTS_VERSION_CONFLICT':
+      return tr('errorLegalDocumentsOutdated');
+    case 'THRESHOLD_CHANGE_REQUEST_NOT_FOUND':
+      return tr('errorThresholdChangeNotFound');
     case 'VALIDATION_ERROR':
       return error.details ?? error.message ?? tr('errorUnexpected');
   }
@@ -26,4 +32,29 @@ String errorText(Object error) {
     return '${tr('errorServer')}${error.details != null ? ' (${error.details})' : ''}';
   }
   return error.message ?? tr('errorUnexpected');
+}
+
+/// Turns an error of a threshold change proposal into a message for the technician.
+/// Inside this flow a `DUPLICATE_RESOURCE_CONFLICT` also means another proposal is pending, a
+/// `404 EQUIPMENT_NOT_FOUND` that the technician no longer has an ACCEPTED or IN_PROGRESS order
+/// of the unit, and `INVALID_STATUS_TRANSITION` or `CONCURRENT_MODIFICATION_CONFLICT` that the
+/// proposal was already resolved. Backend messages are only in English, so they are never shown here.
+String thresholdChangeErrorText(Object error) {
+  if (error is ApiException) {
+    switch (error.code) {
+      case 'THRESHOLD_CHANGE_REQUEST_CONFLICT':
+      case 'DUPLICATE_RESOURCE_CONFLICT':
+        return tr('errorThresholdChangePending');
+      case 'EQUIPMENT_NOT_FOUND':
+        return tr('errorThresholdChangeNoOrder');
+      case 'THRESHOLD_CHANGE_REQUEST_NOT_FOUND':
+        return tr('errorThresholdChangeNotFound');
+      case 'INVALID_STATUS_TRANSITION':
+      case 'CONCURRENT_MODIFICATION_CONFLICT':
+        return tr('errorThresholdChangeResolved');
+      case 'VALIDATION_ERROR':
+        return tr('errorThresholdChangeInvalid');
+    }
+  }
+  return errorText(error);
 }
