@@ -12,7 +12,12 @@
           "package_name": "com.frostshield.icetrack_mobile"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1005537799897-dl6jhf6j3jnd53fn0u419uqihamfng3e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC3uBojfQB0Ate_EcHEkD0DJ1wt2ZJHk-U"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1005537799897-dl6jhf6j3jnd53fn0u419uqihamfng3e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
