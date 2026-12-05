@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "1005537799897-7k3cgjr5jlr2plspgc7iislp0q9abjss.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.frostshield.icetrack_mobile",
+            "certificate_hash": "e31269f4bff0d22ec6cb8bb8767d078e0908f93f"
+          }
+        },
+        {
+          "client_id": "1005537799897-lpbud7ilkr9l6pt9845s37v6c6g55jqu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.frostshield.icetrack_mobile",
+            "certificate_hash": "ddce0a300c43f0170f148b8822b02bc440cceb83"
+          }
+        },
+        {
           "client_id": "1005537799897-dl6jhf6j3jnd53fn0u419uqihamfng3e.apps.googleusercontent.com",
           "client_type": 3
         }
