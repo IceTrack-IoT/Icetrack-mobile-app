@@ -12,6 +12,7 @@ class NotificationResource {
     this.equipmentId,
     this.serviceRequestId,
     this.sourceAlertId,
+    this.sourceAlertStatus,
   });
 
   factory NotificationResource.fromJson(Map<String, dynamic> json) => NotificationResource(
@@ -26,6 +27,7 @@ class NotificationResource {
         equipmentId: (json['equipment_id'] as num?)?.toInt(),
         serviceRequestId: (json['service_request_id'] as num?)?.toInt(),
         sourceAlertId: (json['source_alert_id'] as num?)?.toInt(),
+        sourceAlertStatus: json['source_alert_status'] as String?,
       );
 
   final int id;
@@ -39,6 +41,9 @@ class NotificationResource {
   final int? equipmentId;
   final int? serviceRequestId;
   final int? sourceAlertId;
+
+  /// OPEN, ACKNOWLEDGED, RESOLVED or DISMISSED; null when raised for no alert.
+  final String? sourceAlertStatus;
 }
 
 /// `PagedNotificationResource`: unlike the other lists, the items come under `items`.

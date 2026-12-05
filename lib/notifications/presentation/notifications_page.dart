@@ -48,8 +48,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
   @override
   void initState() {
     super.initState();
-    final store = NotificationStore.instance;
-    if (!store.hasLoaded) WidgetsBinding.instance.addPostFrameCallback((_) => store.refresh());
+    // Read again on every visit: the owner may have taken charge of an alert meanwhile, which reads its
+    // notices and changes their alert status. The notices already loaded stay on screen until then.
+    WidgetsBinding.instance.addPostFrameCallback((_) => NotificationStore.instance.refresh());
   }
 
   Future<void> _open(AppNotification n) async {
@@ -177,6 +178,13 @@ class _Group extends StatelessWidget {
     };
   }
 
+  static String _alertStatusKey(SourceAlertStatus status) => switch (status) {
+        SourceAlertStatus.open => 'alertStatusOpen',
+        SourceAlertStatus.acknowledged => 'alertStatusAcknowledged',
+        SourceAlertStatus.resolved => 'alertStatusResolved',
+        SourceAlertStatus.dismissed => 'alertStatusDismissed',
+      };
+
   @override
   Widget build(BuildContext context) {
     return AppCard(
@@ -190,7 +198,7 @@ class _Group extends StatelessWidget {
               alignment: Alignment.centerRight,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               color: AppColors.offline.withValues(alpha: 0.15),
-              child: const Icon(Icons.delete_outline, color: AppColors.offline),
+              child: const Icon(Icons.archive_outlined, color: AppColors.offline),
             ),
             onDismissed: (_) => NotificationStore.instance.dismiss(n),
             child: InkWell(
@@ -206,6 +214,16 @@ class _Group extends StatelessWidget {
                       Text(notificationText(n).$1,
                           style: TextStyle(fontWeight: n.isRead ? FontWeight.w400 : FontWeight.w600)),
                       Text(notificationText(n).$2, style: Theme.of(context).textTheme.bodySmall),
+                      if (n.sourceAlertStatus case final status?) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          tr(_alertStatusKey(status)),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: status == SourceAlertStatus.open ? AppColors.danger : AppColors.success,
+                              ),
+                        ),
+                      ],
                     ]),
                   ),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
