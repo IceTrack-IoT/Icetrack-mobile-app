@@ -84,7 +84,8 @@ class NotificationStore extends ChangeNotifier {
   }
 
   /// Called once the technician is inside the app: permission, token and listeners.
-  Future<void> startPush({List<String> topics = const []}) async {
+  /// [retiredTopics] are left, in case an earlier version of the app subscribed to them.
+  Future<void> startPush({List<String> topics = const [], List<String> retiredTopics = const []}) async {
     _topics = topics;
     if (_subscriptions.isEmpty) {
       _subscriptions.add(_push.onTokenRefresh.listen(_registerToken));
@@ -99,6 +100,7 @@ class NotificationStore extends ChangeNotifier {
       pushAllowed = await _push.requestPermission();
       notifyListeners();
       await _push.subscribeTopics(_topics);
+      if (retiredTopics.isNotEmpty) await _push.unsubscribeTopics(retiredTopics);
       final token = await _push.token();
       if (token != null) await _registerToken(token);
       final initial = await _push.initialMessage();

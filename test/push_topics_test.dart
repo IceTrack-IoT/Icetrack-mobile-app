@@ -17,7 +17,14 @@ void main() {
         isNull);
   });
 
-  test('pushTopicsFor builds user and role topics', () {
-    expect(pushTopicsFor(userId: 7, role: 'TECHNICIAN_ROLE'), ['user_7', 'role_technician_role']);
+  test('pushTopicsFor subscribes to the role topic only; the per-account topic is retired', () {
+    expect(pushTopicsFor(role: 'TECHNICIAN_ROLE'), ['role_technician_role']);
+    expect(retiredUserTopic(7), 'user_7');
+  });
+
+  test('a broadcast push carries no notice id, so it opens nothing', () {
+    final broadcast = PushMessage.fromData({'type': 'BROADCAST'});
+    expect(broadcast.notificationId, isNull);
+    expect(broadcast.equipmentId, isNull);
   });
 }

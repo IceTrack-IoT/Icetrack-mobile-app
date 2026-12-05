@@ -29,7 +29,10 @@ class _HomeShellState extends State<HomeShell> {
     final notifications = NotificationStore.instance;
     notifications.refresh();
     final user = AuthService.instance.user;
-    notifications.startPush(topics: user == null ? const [] : pushTopicsFor(userId: user.id, role: user.role));
+    notifications.startPush(
+      topics: user == null ? const [] : pushTopicsFor(role: user.role),
+      retiredTopics: user == null ? const [] : [retiredUserTopic(user.id)],
+    );
   }
 
   @override

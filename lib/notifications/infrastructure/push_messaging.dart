@@ -24,9 +24,14 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 String sanitizeTopic(String raw) =>
     raw.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9\-_.~%]+'), '_');
 
-/// Topics of a signed-in user: their own account and their role.
-List<String> pushTopicsFor({required int userId, required String role}) =>
-    [sanitizeTopic('user_$userId'), sanitizeTopic('role_$role')];
+/// Topics of a signed-in user: their role only, for general notices without personal data.
+/// Anyone with the app's Firebase configuration can join a topic, so personal notices go to the
+/// device token registered with the backend, never to a topic.
+List<String> pushTopicsFor({required String role}) => [sanitizeTopic('role_$role')];
+
+/// Topic of one account, subscribed by earlier versions of the app and never used by the backend;
+/// left on sign-in so nobody keeps listening to it.
+String retiredUserTopic(int userId) => sanitizeTopic('user_$userId');
 
 /// Push message received from Firebase Cloud Messaging. The backend sends
 /// `notification_id`, `type`, `severity` and, when present, `equipment_id` and `alert_id`.
