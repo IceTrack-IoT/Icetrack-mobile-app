@@ -11,6 +11,9 @@ import '../domain/model/app_notification.dart';
   final order = 'OS-${p['service_request_id'] ?? n.serviceRequestId ?? ''}';
   // A value unknown when the notice was raised is left out of `message_params`.
   final unit = equipment.isEmpty ? tr('equipment') : equipment;
+  // Alerts name the site too, so a technician in the field knows where to go (US-32).
+  final site = param('site_name');
+  final alertUnit = site.isEmpty ? equipment : '${equipment.isEmpty ? unit : equipment} ($site)';
   final min = p['min_celsius'];
   final max = p['max_celsius'];
   final range = min is num && max is num ? '${formatTemp(min.toDouble())} – ${formatTemp(max.toDouble())}' : tr('ntfThresholdUnknownRange');
@@ -26,17 +29,17 @@ import '../domain/model/app_notification.dart';
       final temperature = double.tryParse(param('temperature'));
       final threshold = double.tryParse(param('threshold'));
       return (
-        fill('ntfExcursionTitle', {'equipment': equipment}),
+        fill('ntfExcursionTitle', {'equipment': alertUnit}),
         fill(param('limit') == 'MIN' ? 'ntfExcursionBodyMin' : 'ntfExcursionBodyMax',
             {'temperature': formatTemp(temperature), 'threshold': formatTemp(threshold)}),
       );
     case 'alert.device_offline.raised':
       return (
-        fill('ntfOfflineTitle', {'equipment': equipment}),
+        fill('ntfOfflineTitle', {'equipment': alertUnit}),
         fill('ntfOfflineBody', {'minutes': param('silent_minutes')}),
       );
     case 'alert.sensor_failure.raised':
-      return (fill('ntfSensorTitle', {'equipment': equipment}), tr('ntfSensorBody'));
+      return (fill('ntfSensorTitle', {'equipment': alertUnit}), tr('ntfSensorBody'));
     case 'service_request.assigned':
       return (fill('ntfAssignedTitle', {'order': order}), equipment);
     case 'service_request.unassigned':
