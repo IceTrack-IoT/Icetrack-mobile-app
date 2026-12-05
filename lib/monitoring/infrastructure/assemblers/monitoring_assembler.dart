@@ -36,6 +36,7 @@ class MonitoringAssembler {
               maxTemperature: b.maxTemperature,
               avgHumidity: b.avgHumidity,
               doorOpenSeconds: b.doorOpenSeconds ?? 0,
+              maxLightLevel: b.maxLightLevel,
               underMaintenance: b.underMaintenance,
             ),
       ];

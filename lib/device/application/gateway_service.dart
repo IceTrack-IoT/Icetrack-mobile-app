@@ -1,67 +1,67 @@
-import '../../service_requests/application/service_request_store.dart';
+import '../../assets/infrastructure/assets_api.dart';
+import '../../monitoring/infrastructure/monitoring_api.dart';
 import '../../shared/infrastructure/uuid.dart';
 import '../domain/model/gateway_state.dart';
-import '../infrastructure/edge_gateway_api.dart';
-import '../infrastructure/gateway_settings_storage.dart';
-import '../infrastructure/resources/gateway_resources.dart';
+import '../infrastructure/device_commands_api.dart';
+import '../infrastructure/resources/remote_command_resource.dart';
 
-/// Application service for the technician's on-site actions on the gateway:
-/// local status (US-40), maintenance mode (US-48), buzzer and signal test (US-49).
-/// Works on the local network, even when the site has no internet.
+/// Application service for the technician's actions on the device of a unit: maintenance mode,
+/// buzzer and signal test. Commands travel through the platform, so they work
+/// from any network; the site's gateway applies them within seconds.
 class GatewayService {
   GatewayService._();
 
   static final GatewayService instance = GatewayService._();
 
-  final EdgeGatewayApi _api = EdgeGatewayApi();
-  final GatewaySettingsStorage _settings = GatewaySettingsStorage();
+  final DeviceCommandsApi _commands = DeviceCommandsApi();
+  final AssetsApi _assets = AssetsApi();
+  final MonitoringApi _monitoring = MonitoringApi();
 
-  Future<GatewayConnection> savedConnection({required int siteId, required int equipmentId, String? defaultDeviceUid}) async {
-    return GatewayConnection(
-      baseUrl: await _settings.gatewayUrl(siteId) ?? '',
-      deviceUid: await _settings.deviceUid(equipmentId) ?? defaultDeviceUid ?? '',
+  /// How often the phone asks where a command stands.
+  static const Duration pollInterval = Duration(seconds: 2);
+
+  /// How long the phone waits for the gateway before telling the technician it is still on its way.
+  static const Duration waitLimit = Duration(seconds: 30);
+
+  /// Maintenance and excursion as the platform sees them now.
+  Future<GatewayState> currentState(int equipmentId) async {
+    final (equipment, alerts) = await (_assets.getEquipment(equipmentId), _monitoring.openAlerts(equipmentId)).wait;
+    return GatewayState(
+      alarmActive: alerts.any((alert) => alert.type == 'TEMPERATURE_EXCURSION'),
+      buzzerMuted: false,
+      maintenanceActive: equipment.status == 'MAINTENANCE',
     );
   }
 
-  /// Normalizes the address the technician typed ("192.168.1.50:5000" -> "http://192.168.1.50:5000").
-  String normalizeUrl(String raw) {
-    final text = raw.trim();
-    if (text.isEmpty) return text;
-    return text.startsWith('http://') || text.startsWith('https://') ? text : 'http://$text';
+  Future<CommandOutcome> setMaintenance(int equipmentId, {required bool active}) =>
+      _run(equipmentId, 'MAINTENANCE', active);
+
+  Future<CommandOutcome> setBuzzerMuted(int equipmentId, {required bool muted}) =>
+      _run(equipmentId, 'BUZZER_MUTE', muted);
+
+  Future<CommandOutcome> requestSignalTest(int equipmentId) => _run(equipmentId, 'SIGNAL_TEST', null);
+
+  Future<CommandOutcome> _run(int equipmentId, String type, bool? active) async {
+    var command = await _commands.issue(equipmentId: equipmentId, type: type, active: active);
+    final deadline = DateTime.now().add(waitLimit);
+    while (command.status == 'PENDING' || command.status == 'DELIVERED') {
+      if (DateTime.now().isAfter(deadline)) return const CommandOutcome(CommandOutcomeKind.waiting);
+      await Future<void>.delayed(pollInterval);
+      command = await _commands.get(command.id);
+    }
+    return switch (command.status) {
+      'APPLIED' => CommandOutcome(CommandOutcomeKind.applied, state: _toState(command.resultingState)),
+      'REJECTED' => CommandOutcome(CommandOutcomeKind.rejected, detail: command.detail),
+      _ => const CommandOutcome(CommandOutcomeKind.expired),
+    };
   }
 
-  Future<void> saveConnection({required int siteId, required int equipmentId, required GatewayConnection connection}) =>
-      _settings.save(siteId: siteId, equipmentId: equipmentId, url: connection.baseUrl, deviceUid: connection.deviceUid);
-
-  Future<bool> isReachable(GatewayConnection connection) => _api.isReachable(connection.baseUrl);
-
-  Future<GatewayState> setMaintenance(int requestId, GatewayConnection connection, {required bool active}) async {
-    final grant = await ServiceRequestStore.instance.edgeGrant(requestId);
-    return _toState(await _api.setMaintenance(connection.baseUrl, grant,
-        deviceUid: connection.deviceUid, commandUid: uuidV4(), active: active));
-  }
-
-  Future<GatewayState> setBuzzerMuted(int requestId, GatewayConnection connection, {required bool muted}) async {
-    final grant = await ServiceRequestStore.instance.edgeGrant(requestId);
-    return _toState(await _api.setBuzzerMuted(connection.baseUrl, grant,
-        deviceUid: connection.deviceUid, commandUid: uuidV4(), muted: muted));
-  }
-
-  Future<GatewayState> requestSignalTest(int requestId, GatewayConnection connection) async {
-    final grant = await ServiceRequestStore.instance.edgeGrant(requestId);
-    return _toState(await _api.requestSignalTest(connection.baseUrl, grant,
-        deviceUid: connection.deviceUid, commandUid: uuidV4()));
-  }
-
-  /// Asks the backend for a new grant. The gateway learns it on its next sync with the cloud.
-  Future<void> renewGrant(int requestId) => ServiceRequestStore.instance.edgeGrant(requestId, renew: true);
-
-  GatewayState _toState(GatewayDirectivesResource r) => GatewayState(
-        alarmActive: r.alarmActive,
-        buzzerMuted: r.buzzerMuted,
-        signalTest: r.signalTest,
-        maintenanceActive: r.maintenanceActive,
-        maintenanceOrigin: r.maintenanceOrigin,
-        maintenanceExpiresAt: parseInstant(r.maintenanceExpiresAt),
-      );
+  GatewayState? _toState(DeviceSignalStateResource? r) => r == null
+      ? null
+      : GatewayState(
+          alarmActive: r.alarmActive,
+          buzzerMuted: r.buzzerMuted,
+          maintenanceActive: r.maintenanceActive,
+          maintenanceExpiresAt: parseInstant(r.maintenanceExpiresAt),
+        );
 }

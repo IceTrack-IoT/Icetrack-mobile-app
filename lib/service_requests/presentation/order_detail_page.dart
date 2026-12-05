@@ -247,11 +247,8 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
                 OutlinedButton.icon(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => GatewayToolsPage(
-                      requestId: request.id,
-                      siteId: request.siteId,
                       equipmentId: request.equipmentId,
                       equipmentName: request.equipmentName ?? '${tr('equipment')} #${request.equipmentId}',
-                      defaultDeviceUid: _equipment?.uid,
                     ),
                   )),
                   icon: const Icon(Icons.router_outlined),

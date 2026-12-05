@@ -41,6 +41,7 @@ class TelemetryBucketResource {
     this.avgTemperature,
     this.avgHumidity,
     this.doorOpenSeconds,
+    this.maxLightLevel,
     this.underMaintenance = false,
   });
 
@@ -51,6 +52,7 @@ class TelemetryBucketResource {
         avgTemperature: (json['avg_temperature'] as num?)?.toDouble(),
         avgHumidity: (json['avg_humidity'] as num?)?.toDouble(),
         doorOpenSeconds: (json['door_open_seconds'] as num?)?.toInt(),
+        maxLightLevel: (json['max_light_level'] as num?)?.toDouble(),
         underMaintenance: json['under_maintenance'] as bool? ?? false,
       );
 
@@ -60,5 +62,8 @@ class TelemetryBucketResource {
   final double? avgTemperature;
   final double? avgHumidity;
   final int? doorOpenSeconds;
+
+  /// Highest light level inside the unit, 0-100 %; null when the device reported none.
+  final double? maxLightLevel;
   final bool underMaintenance;
 }

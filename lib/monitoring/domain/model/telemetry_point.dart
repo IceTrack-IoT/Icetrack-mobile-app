@@ -7,6 +7,7 @@ class TelemetryPoint {
     this.maxTemperature,
     this.avgHumidity,
     this.doorOpenSeconds = 0,
+    this.maxLightLevel,
     this.underMaintenance = false,
   });
 
@@ -16,5 +17,8 @@ class TelemetryPoint {
   final double? maxTemperature;
   final double? avgHumidity;
   final int doorOpenSeconds;
+
+  /// Highest light level inside the unit, 0-100 %; null when the device reported none.
+  final double? maxLightLevel;
   final bool underMaintenance;
 }

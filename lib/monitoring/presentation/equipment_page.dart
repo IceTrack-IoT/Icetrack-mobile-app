@@ -172,6 +172,11 @@ class _Body extends StatelessWidget {
             label: tr('humidity'),
           ),
           const SizedBox(width: 10),
+          _Kpi(
+            value: lastPoint?.maxLightLevel == null ? '—' : '${lastPoint!.maxLightLevel!.toStringAsFixed(0)} %',
+            label: tr('lightLevel'),
+          ),
+          const SizedBox(width: 10),
           _Kpi(value: '${(doorSeconds / 60).round()} min', label: tr('doorOpenTime')),
           const SizedBox(width: 10),
           _Kpi(value: '${overview.openAlerts.length}', label: tr('openAlerts')),
