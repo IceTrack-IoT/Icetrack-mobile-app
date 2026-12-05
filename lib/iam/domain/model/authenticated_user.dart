@@ -11,6 +11,9 @@ class AuthenticatedUser {
 
   static const String technicianRole = 'TECHNICIAN_ROLE';
 
+  /// The platform administrator, who may also use this app; it has no profile.
+  static const String adminRole = 'ADMIN_ROLE';
+
   final int id;
   final String username;
   final String role;
@@ -18,5 +21,6 @@ class AuthenticatedUser {
   final String? email;
 
   bool get isTechnician => role == technicianRole;
+  bool get isAdmin => role == adminRole;
   bool get signedInWithGoogle => provider == 'GOOGLE';
 }

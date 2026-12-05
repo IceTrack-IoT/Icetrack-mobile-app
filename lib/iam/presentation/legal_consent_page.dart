@@ -3,14 +3,18 @@ import 'package:flutter/material.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/presentation/error_text.dart';
+import '../../administration/presentation/admin_home_page.dart';
 import '../../shared/presentation/home_shell.dart';
 import '../application/auth_service.dart';
 import 'legal_consent_field.dart';
 import 'sign_in_page.dart';
 
-/// Where a signed-in technician goes: the app, or first the legal consent when the account has not
-/// accepted the legal documents in force.
-Widget signedInHome() => AuthService.instance.legalConsentRequired ? const LegalConsentPage() : const HomeShell();
+/// Where a signed-in account goes: first the legal consent when it has not accepted the legal documents in
+/// force, then the administration home for the administrator and the app for a technician.
+Widget signedInHome() {
+  if (AuthService.instance.legalConsentRequired) return const LegalConsentPage();
+  return AuthService.instance.user?.isAdmin == true ? const AdminHomePage() : const HomeShell();
+}
 
 /// Asks a technician who registered before the legal documents in force, or before their last
 /// change, to accept them. The app stays closed until they do; they may sign out instead.
@@ -35,7 +39,7 @@ class _LegalConsentPageState extends State<LegalConsentPage> {
     try {
       await AuthService.instance.acceptLegalDocuments();
       if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const HomeShell()), (_) => false);
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => signedInHome()), (_) => false);
     } catch (error) {
       if (mounted) setState(() => _error = errorText(error));
     } finally {

@@ -47,7 +47,8 @@ class AuthService extends ChangeNotifier {
   /// The signed-in account still has to accept the legal documents in force before using the app.
   bool legalConsentRequired = false;
 
-  bool get isSignedIn => user != null && profile != null;
+  /// The administrator has no profile, so it is signed in with its account alone.
+  bool get isSignedIn => user != null && (profile != null || user!.isAdmin);
 
   Future<void> signIn({required String usernameOrEmail, required String password}) async {
     final resource = await _authApi.signInLocal(SignInResource(
@@ -159,7 +160,7 @@ class AuthService extends ChangeNotifier {
       final current = await _authApi.me();
       user = AuthenticatedUserAssembler.fromCurrentUserResource(current);
       legalConsentRequired = current.legalConsentRequired;
-      if (!user!.isTechnician) {
+      if (!user!.isTechnician && !user!.isAdmin) {
         await clearLocalSession();
         return false;
       }
@@ -215,6 +216,12 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> _loadProfile() async {
+    if (user!.isAdmin) {
+      // The administrator has no technician profile.
+      profile = null;
+      notifyListeners();
+      return;
+    }
     final resource = await _profilesApi.getTechnicianByUserId(user!.id);
     profile = TechnicianProfileAssembler.toEntity(resource);
     AppState.instance.setTechnician(name: profile!.fullName, speciality: profile!.speciality);
